@@ -1,0 +1,302 @@
+/* ============================================================
+   Habillage rétro arcade — SF2 Turbo Tirage
+   ============================================================ */
+
+:root {
+  --jaune:   #ffd200;
+  --orange:  #ff7a00;
+  --bleu:    #1b1f6b;
+  --bleu-fonce: #0b0e2e;
+  --rouge:   #e63946;
+  --vert:    #2ecc71;
+  --texte:   #fdf6e3;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+.cache { display: none !important; }
+
+body {
+  font-family: "Press Start 2P", "Courier New", monospace;
+  color: var(--texte);
+  background:
+    radial-gradient(circle at 50% -10%, #2a2f8a 0%, var(--bleu-fonce) 55%) fixed;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  line-height: 1.6;
+}
+
+/* fines lignes "écran cathodique" */
+.scanlines {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    rgba(0,0,0,0) 0px,
+    rgba(0,0,0,0) 2px,
+    rgba(0,0,0,0.18) 3px
+  );
+  z-index: 9999;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- En-tête ---------- */
+.topbar {
+  text-align: center;
+  padding: 22px 12px 10px;
+}
+.logo {
+  font-size: clamp(16px, 4vw, 30px);
+  color: var(--jaune);
+  text-shadow: 3px 3px 0 var(--rouge), 6px 6px 0 rgba(0,0,0,.4);
+  letter-spacing: 1px;
+}
+.logo span {
+  display: block;
+  font-size: clamp(7px, 1.6vw, 11px);
+  color: var(--orange);
+  margin-top: 10px;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.5);
+}
+
+.menu {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.onglet {
+  font-family: inherit;
+  font-size: clamp(8px, 1.5vw, 11px);
+  color: var(--texte);
+  background: rgba(255,255,255,.06);
+  border: 2px solid rgba(255,255,255,.25);
+  padding: 10px 14px;
+  cursor: pointer;
+  transition: transform .08s, background .15s, border-color .15s;
+}
+.onglet:hover { transform: translateY(-2px); }
+.onglet.actif {
+  background: var(--jaune);
+  color: var(--bleu-fonce);
+  border-color: var(--jaune);
+  text-shadow: none;
+}
+
+/* ---------- Zones de vue ---------- */
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 26px 16px 40px;
+}
+.vue { display: none; width: 100%; max-width: 760px; }
+.vue.active {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 22px;
+}
+
+/* ---------- Carte personnage ---------- */
+.carte {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 4 / 3;
+  border: 4px solid var(--texte);
+  border-radius: 10px;
+  background: #11142f;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 0 0 4px rgba(0,0,0,.4), 0 14px 30px rgba(0,0,0,.5);
+  transition: background .25s, box-shadow .25s, transform .15s;
+  overflow: hidden;
+}
+.carte .drapeau { font-size: clamp(48px, 14vw, 90px); line-height: 1; }
+.carte .nom {
+  font-size: clamp(16px, 4.5vw, 30px);
+  text-align: center;
+  text-shadow: 2px 2px 0 rgba(0,0,0,.6);
+  padding: 0 10px;
+}
+.carte .etiquette {
+  position: absolute;
+  top: 10px;
+  left: 0; right: 0;
+  font-size: 10px;
+  color: rgba(255,255,255,.7);
+}
+
+/* secousse pendant le défilement */
+.carte.roule { animation: secousse .12s infinite; }
+@keyframes secousse {
+  0%,100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  75% { transform: translateX(2px); }
+}
+/* flash quand le perso est choisi */
+.carte.gagne { animation: pop .4s ease; }
+@keyframes pop {
+  0% { transform: scale(.9); }
+  50% { transform: scale(1.06); box-shadow: 0 0 24px 6px var(--jaune); }
+  100% { transform: scale(1); }
+}
+
+/* ---------- Boutons ---------- */
+.bouton-principal {
+  font-family: inherit;
+  font-size: clamp(13px, 3vw, 20px);
+  color: var(--bleu-fonce);
+  background: linear-gradient(180deg, var(--jaune), var(--orange));
+  border: none;
+  border-radius: 8px;
+  padding: 18px 34px;
+  cursor: pointer;
+  box-shadow: 0 6px 0 #a85400, 0 8px 14px rgba(0,0,0,.4);
+  transition: transform .06s, box-shadow .06s;
+}
+.bouton-principal:hover { transform: translateY(-1px); }
+.bouton-principal:active { transform: translateY(5px); box-shadow: 0 1px 0 #a85400; }
+.bouton-principal:disabled { opacity: .45; cursor: not-allowed; box-shadow: 0 6px 0 #555; }
+
+.bouton-secondaire {
+  font-family: inherit;
+  font-size: 10px;
+  color: var(--texte);
+  background: rgba(255,255,255,.08);
+  border: 2px solid rgba(255,255,255,.3);
+  border-radius: 6px;
+  padding: 10px 14px;
+  cursor: pointer;
+}
+.bouton-secondaire:hover { background: rgba(255,255,255,.18); }
+.bouton-secondaire.danger { border-color: var(--rouge); color: #ff9aa2; }
+
+.aide { font-size: 9px; color: rgba(255,255,255,.55); text-align: center; }
+
+/* ---------- Mode Versus ---------- */
+.duel {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  width: 100%;
+  flex-wrap: wrap;
+}
+.duel .carte { max-width: 300px; aspect-ratio: 3 / 4; }
+.duel .vs {
+  font-size: clamp(22px, 6vw, 40px);
+  color: var(--rouge);
+  text-shadow: 2px 2px 0 var(--jaune);
+}
+.joueur1 { border-color: #4aa3ff; }
+.joueur2 { border-color: #ff5e7e; }
+.option { font-size: 9px; display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.option input { width: 16px; height: 16px; cursor: pointer; }
+
+/* ---------- Championnat ---------- */
+.titre-section {
+  font-size: clamp(12px, 3vw, 18px);
+  color: var(--jaune);
+  text-shadow: 2px 2px 0 rgba(0,0,0,.5);
+  margin-bottom: 16px;
+}
+#vue-championnat.active { align-items: stretch; }
+.ajout-joueur { display: flex; gap: 8px; margin-bottom: 14px; }
+.ajout-joueur input {
+  flex: 1;
+  font-family: inherit;
+  font-size: 11px;
+  padding: 12px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-radius: 6px;
+  background: #11142f;
+  color: var(--texte);
+}
+.liste-joueurs { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 18px; }
+.liste-joueurs li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11px;
+  background: rgba(255,255,255,.06);
+  padding: 10px 12px;
+  border-radius: 6px;
+}
+.liste-joueurs button {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: var(--rouge);
+  cursor: pointer;
+  font-size: 14px;
+}
+.reglage { font-size: 10px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.reglage select {
+  font-family: inherit;
+  font-size: 11px;
+  padding: 10px;
+  background: #11142f;
+  color: var(--texte);
+  border: 2px solid rgba(255,255,255,.3);
+  border-radius: 6px;
+}
+
+.champ-entete { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+
+.classement { margin-bottom: 26px; }
+.classement h3, .matchs h3 { font-size: 12px; color: var(--orange); margin-bottom: 12px; }
+#table-classement { width: 100%; border-collapse: collapse; font-size: 10px; }
+#table-classement th, #table-classement td {
+  border: 2px solid rgba(255,255,255,.15);
+  padding: 9px 6px;
+  text-align: center;
+}
+#table-classement th { background: rgba(255,255,255,.08); color: var(--jaune); }
+#table-classement td:nth-child(2) { text-align: left; }
+#table-classement tr.premier td { background: rgba(255,210,0,.14); }
+
+.match {
+  background: rgba(255,255,255,.06);
+  border: 2px solid rgba(255,255,255,.15);
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 12px;
+}
+.match.joue { border-color: var(--vert); }
+.match-titre { font-size: 9px; color: rgba(255,255,255,.5); margin-bottom: 10px; }
+.match-corps { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+.match-cote { flex: 1; min-width: 120px; text-align: center; }
+.match-cote .pname { font-size: 12px; }
+.match-cote .pperso { font-size: 9px; color: var(--jaune); margin-top: 6px; min-height: 14px; }
+.match-cote .gagnant-tag { color: var(--vert); }
+.match-actions { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 12px; }
+.match-actions button { font-size: 9px; padding: 8px 10px; }
+.mini-vs { font-size: 12px; color: var(--rouge); }
+
+/* ---------- Pied de page ---------- */
+footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 18px;
+  font-size: 8px;
+  color: rgba(255,255,255,.5);
+  border-top: 2px solid rgba(255,255,255,.12);
+}
+.son { cursor: pointer; user-select: none; }
+.son:hover { color: var(--jaune); }
+
+@media (max-width: 480px) {
+  .duel .carte { max-width: 45%; }
+}

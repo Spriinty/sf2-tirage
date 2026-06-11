@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SF2 Turbo — Tirage de perso</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="scanlines"></div>
+
+  <header class="topbar">
+    <h1 class="logo">STREET&nbsp;FIGHTER&nbsp;II<span>TURBO · TIRAGE</span></h1>
+    <nav class="menu">
+      <button class="onglet actif" data-vue="solo">🎯 Solo</button>
+      <button class="onglet" data-vue="versus">⚔️ Versus</button>
+      <button class="onglet" data-vue="championnat">🏆 Championnat</button>
+    </nav>
+  </header>
+
+  <main>
+    <!-- =================== VUE SOLO =================== -->
+    <section id="vue-solo" class="vue active">
+      <div class="carte" id="carte-solo">
+        <div class="drapeau" id="solo-drapeau">🎮</div>
+        <div class="nom" id="solo-nom">Prêt&nbsp;?</div>
+      </div>
+      <button class="bouton-principal" id="btn-solo">TIRAGE&nbsp;!</button>
+      <p class="aide">Clique pour tirer un personnage au hasard.</p>
+    </section>
+
+    <!-- =================== VUE VERSUS =================== -->
+    <section id="vue-versus" class="vue">
+      <div class="duel">
+        <div class="carte joueur1" id="carte-j1">
+          <div class="etiquette">JOUEUR 1</div>
+          <div class="drapeau" id="j1-drapeau">🕹️</div>
+          <div class="nom" id="j1-nom">?</div>
+        </div>
+        <div class="vs">VS</div>
+        <div class="carte joueur2" id="carte-j2">
+          <div class="etiquette">JOUEUR 2</div>
+          <div class="drapeau" id="j2-drapeau">🕹️</div>
+          <div class="nom" id="j2-nom">?</div>
+        </div>
+      </div>
+      <label class="option">
+        <input type="checkbox" id="eviter-miroir" />
+        Éviter le miroir (deux persos différents)
+      </label>
+      <button class="bouton-principal" id="btn-versus">TIRAGE&nbsp;!</button>
+    </section>
+
+    <!-- =================== VUE CHAMPIONNAT =================== -->
+    <section id="vue-championnat" class="vue">
+
+      <!-- Étape 1 : inscription des joueurs -->
+      <div id="champ-config">
+        <h2 class="titre-section">Inscription des joueurs</h2>
+        <div class="ajout-joueur">
+          <input type="text" id="champ-nom" placeholder="Nom du joueur" maxlength="20" />
+          <button class="bouton-secondaire" id="btn-ajouter">Ajouter</button>
+        </div>
+        <ul class="liste-joueurs" id="liste-joueurs"></ul>
+
+        <div class="reglage">
+          <label for="manches-gagnantes">Manches gagnantes par match :</label>
+          <select id="manches-gagnantes">
+            <option value="2" selected>2 (Best of 3)</option>
+            <option value="3">3 (Best of 5)</option>
+          </select>
+        </div>
+
+        <button class="bouton-principal" id="btn-demarrer" disabled>LANCER LE TOURNOI</button>
+        <p class="aide">Minimum 2 joueurs. Format : toutes-rondes (chacun affronte chacun).</p>
+      </div>
+
+      <!-- Étape 2 : tournoi en cours -->
+      <div id="champ-tournoi" class="cache">
+        <div class="champ-entete">
+          <h2 class="titre-section">Tournoi en cours</h2>
+          <button class="bouton-secondaire danger" id="btn-reset">Nouveau tournoi</button>
+        </div>
+
+        <div class="classement">
+          <h3>Classement</h3>
+          <table id="table-classement">
+            <thead>
+              <tr><th>#</th><th>Joueur</th><th>V</th><th>D</th><th>Manches</th><th>Pts</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="matchs">
+          <h3>Matchs</h3>
+          <div id="liste-matchs"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <footer>
+    <span id="son-toggle" class="son" title="Activer / couper le son">🔇 Son</span>
+    <span class="credit">Fait pour la borne du taf 🕹️ · 12 persos · SF2 Turbo</span>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
