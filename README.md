@@ -15,6 +15,7 @@ gratuitement sur **GitHub Pages**.
 | **🎯 Solo** | Un bouton → un perso tiré au hasard (avec animation "machine à sous"). |
 | **⚔️ Versus** | Tire un perso pour le Joueur 1 **et** le Joueur 2 d'un coup. Option « éviter le miroir » pour avoir deux persos différents. |
 | **🏆 Championnat** | Tournoi toutes-rondes : on entre les noms, chacun affronte chacun, on tire les persos par match et on compte les points. Classement sauvegardé automatiquement. |
+| **🏅 Scores** | Classement **mensuel** permanent, indépendant du championnat : on inscrit les joueurs une fois et on clique « +1 » à chaque victoire. Compté par mois (remise à zéro auto au changement de mois), avec un sélecteur pour revoir les mois précédents. Sauvegardé automatiquement. |
 
 Roster : les **12 combattants jouables** de SF2 Turbo (les 8 World Warriors +
 Balrog, Vega, Sagat, M. Bison).
@@ -39,6 +40,25 @@ C'est le format le plus juste et le plus fun pour 3 à 6 personnes (tout le mond
 
 > Le tournoi est sauvegardé dans le navigateur (localStorage) : tu peux fermer/rouvrir
 > la page sans rien perdre. Le bouton **« Nouveau tournoi »** remet tout à zéro.
+
+## 🏅 Comment marche le classement mensuel
+
+Un tableau des scores **permanent**, séparé du championnat, pour suivre qui gagne le plus
+sur le mois.
+
+1. Onglet **🏅 Scores**.
+2. Ajoute les joueurs (une seule fois, ils restent inscrits).
+3. À chaque match gagné, clique **+1** sur le joueur concerné (et **−** en cas d'erreur).
+4. Le classement se trie tout seul, le leader prend la 👑.
+
+Les scores sont comptés **par mois** : le mois en cours est détecté automatiquement et,
+au changement de mois, chacun repart de zéro. Le menu déroulant en haut permet de
+revoir (et corriger) les mois précédents. Le bouton **« Remettre ce mois à zéro »**
+efface uniquement le mois affiché.
+
+> Tout est sauvegardé dans le navigateur (localStorage) de la borne. À noter : les scores
+> sont stockés **sur la machine** où l'on joue, pas dans le cloud — c'est le même
+> navigateur sur la borne qui doit servir à chaque fois.
 
 ## 🚀 Héberger sur GitHub Pages (gratuit)
 

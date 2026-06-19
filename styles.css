@@ -282,6 +282,69 @@ main {
 .match-actions button { font-size: 9px; padding: 8px 10px; }
 .mini-vs { font-size: 12px; color: var(--rouge); }
 
+/* ---------- Scores mensuels ---------- */
+#vue-scores.active { align-items: stretch; }
+.scores-entete {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.select-mois {
+  font-family: inherit;
+  font-size: 10px;
+  padding: 10px;
+  background: #11142f;
+  color: var(--texte);
+  border: 2px solid rgba(255,255,255,.3);
+  border-radius: 6px;
+}
+#liste-scores { display: flex; flex-direction: column; gap: 8px; margin: 4px 0 18px; }
+.score-ligne {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: rgba(255,255,255,.06);
+  border: 2px solid rgba(255,255,255,.15);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.score-ligne.leader { border-color: var(--jaune); background: rgba(255,210,0,.12); }
+.score-rang { font-size: 12px; color: var(--jaune); width: 22px; text-align: center; }
+.score-nom { flex: 1; font-size: 12px; word-break: break-word; }
+.score-controle { display: flex; align-items: center; gap: 10px; }
+.score-val { font-size: 18px; min-width: 30px; text-align: center; }
+.bouton-rond {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  border-radius: 6px;
+  padding: 9px 11px;
+  font-size: 12px;
+  transition: transform .06s;
+}
+.bouton-rond.plus {
+  background: linear-gradient(180deg, var(--jaune), var(--orange));
+  color: var(--bleu-fonce);
+  box-shadow: 0 3px 0 #a85400;
+}
+.bouton-rond.plus:active { transform: translateY(3px); box-shadow: none; }
+.bouton-rond.moins {
+  background: rgba(255,255,255,.1);
+  color: var(--texte);
+  border: 2px solid rgba(255,255,255,.25);
+}
+.score-suppr {
+  font-family: inherit;
+  background: none;
+  border: none;
+  color: var(--rouge);
+  cursor: pointer;
+  font-size: 14px;
+}
+
 /* ---------- Pied de page ---------- */
 footer {
   display: flex;

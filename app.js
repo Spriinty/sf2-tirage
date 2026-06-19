@@ -365,7 +365,141 @@ function echapper(txt) {
   return d.innerHTML;
 }
 
+/* ============================================================
+   CLASSEMENT MENSUEL (indépendant du championnat)
+   Les joueurs s'inscrivent une fois, puis on clique « +1 » à
+   chaque victoire. Les scores sont comptés par mois et le mois
+   en cours est détecté automatiquement.
+   ============================================================ */
+const CLE_SCORES = "sf2-scores-mensuels";
+let scoresData = { roster: [], scores: {} }; // { roster:[noms], scores:{ "2026-06":{nom:nbVictoires} } }
+let moisAffiche = null;
+
+const MOIS_FR = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin",
+  "Juillet", "Août", "Septembre", "Octobre", "Novembre", "Décembre"];
+
+function chargerScores() {
+  try {
+    const brut = localStorage.getItem(CLE_SCORES);
+    if (brut) {
+      const d = JSON.parse(brut);
+      scoresData = { roster: d.roster || [], scores: d.scores || {} };
+    }
+  } catch (e) { scoresData = { roster: [], scores: {} }; }
+  moisAffiche = moisCourant();
+}
+function sauverScores() {
+  try { localStorage.setItem(CLE_SCORES, JSON.stringify(scoresData)); } catch (e) {}
+}
+
+// Clé du mois courant au format "AAAA-MM".
+function moisCourant() {
+  const d = new Date();
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+}
+function formaterMois(cle) {
+  const [annee, mois] = cle.split("-");
+  return MOIS_FR[parseInt(mois, 10) - 1] + " " + annee;
+}
+// Liste des mois proposés : le mois courant + tous ceux ayant des scores.
+function moisDisponibles() {
+  const set = new Set([moisCourant(), ...Object.keys(scoresData.scores)]);
+  return [...set].sort().reverse();
+}
+function scoreDe(nom, cle) {
+  return (scoresData.scores[cle] && scoresData.scores[cle][nom]) || 0;
+}
+
+function ajusterScore(nom, delta) {
+  const cle = moisAffiche;
+  if (!scoresData.scores[cle]) scoresData.scores[cle] = {};
+  scoresData.scores[cle][nom] = Math.max(0, scoreDe(nom, cle) + delta);
+  bip(delta > 0 ? 880 : 440, 0.06, "square");
+  sauverScores();
+  renderScores();
+}
+
+const scoreNom = $("#score-nom");
+function ajouterJoueurScore() {
+  const nom = scoreNom.value.trim();
+  if (!nom) return;
+  if (scoresData.roster.some((j) => j.toLowerCase() === nom.toLowerCase())) {
+    scoreNom.value = "";
+    return; // pas de doublon
+  }
+  scoresData.roster.push(nom);
+  scoreNom.value = "";
+  scoreNom.focus();
+  sauverScores();
+  renderScores();
+}
+$("#btn-ajouter-score").addEventListener("click", ajouterJoueurScore);
+scoreNom.addEventListener("keydown", (e) => { if (e.key === "Enter") ajouterJoueurScore(); });
+
+function supprimerJoueurScore(nom) {
+  if (!confirm("Retirer " + nom + " du classement ? Ses scores de tous les mois seront effacés.")) return;
+  scoresData.roster = scoresData.roster.filter((j) => j !== nom);
+  Object.keys(scoresData.scores).forEach((cle) => { delete scoresData.scores[cle][nom]; });
+  sauverScores();
+  renderScores();
+}
+
+$("#select-mois").addEventListener("change", (e) => {
+  moisAffiche = e.target.value;
+  renderScores();
+});
+
+$("#btn-reset-mois").addEventListener("click", () => {
+  if (!confirm("Remettre à zéro tous les scores de " + formaterMois(moisAffiche) + " ?")) return;
+  scoresData.scores[moisAffiche] = {};
+  sauverScores();
+  renderScores();
+});
+
+function renderScores() {
+  // -- Sélecteur de mois --
+  const select = $("#select-mois");
+  select.innerHTML = "";
+  moisDisponibles().forEach((cle) => {
+    const opt = document.createElement("option");
+    opt.value = cle;
+    opt.textContent = formaterMois(cle) + (cle === moisCourant() ? " (en cours)" : "");
+    if (cle === moisAffiche) opt.selected = true;
+    select.appendChild(opt);
+  });
+
+  // -- Classement du mois affiché --
+  const cont = $("#liste-scores");
+  cont.innerHTML = "";
+  const classement = scoresData.roster
+    .map((nom) => ({ nom, pts: scoreDe(nom, moisAffiche) }))
+    .sort((a, b) => b.pts - a.pts || a.nom.localeCompare(b.nom));
+
+  $("#scores-vide").style.display = classement.length ? "none" : "block";
+
+  classement.forEach((j, rang) => {
+    const ligne = document.createElement("div");
+    const leader = rang === 0 && j.pts > 0;
+    ligne.className = "score-ligne" + (leader ? " leader" : "");
+    ligne.innerHTML =
+      `<span class="score-rang">${rang + 1}</span>` +
+      `<span class="score-nom">${leader ? "👑 " : ""}${echapper(j.nom)}</span>` +
+      `<div class="score-controle">` +
+        `<button class="bouton-rond moins" data-action="moins" title="Retirer une victoire">−</button>` +
+        `<span class="score-val">${j.pts}</span>` +
+        `<button class="bouton-rond plus" data-action="plus">+1</button>` +
+      `</div>` +
+      `<button class="score-suppr" data-action="suppr" title="Retirer le joueur">✕</button>`;
+    ligne.querySelector('[data-action="plus"]').addEventListener("click", () => ajusterScore(j.nom, +1));
+    ligne.querySelector('[data-action="moins"]').addEventListener("click", () => ajusterScore(j.nom, -1));
+    ligne.querySelector('[data-action="suppr"]').addEventListener("click", () => supprimerJoueurScore(j.nom));
+    cont.appendChild(ligne);
+  });
+}
+
 /* ---- Démarrage ---- */
 chargerTournoi();
 renderInscription();
 renderTournoi();
+chargerScores();
+renderScores();

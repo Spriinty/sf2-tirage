@@ -18,6 +18,7 @@
       <button class="onglet actif" data-vue="solo">🎯 Solo</button>
       <button class="onglet" data-vue="versus">⚔️ Versus</button>
       <button class="onglet" data-vue="championnat">🏆 Championnat</button>
+      <button class="onglet" data-vue="scores">🏅 Scores</button>
     </nav>
   </header>
 
@@ -101,6 +102,24 @@
         </div>
       </div>
 
+    </section>
+
+    <!-- =================== VUE SCORES MENSUELS =================== -->
+    <section id="vue-scores" class="vue">
+      <div class="scores-entete">
+        <h2 class="titre-section">Classement mensuel</h2>
+        <select id="select-mois" class="select-mois" title="Choisir le mois"></select>
+      </div>
+
+      <div class="ajout-joueur">
+        <input type="text" id="score-nom" placeholder="Nom du joueur" maxlength="20" />
+        <button class="bouton-secondaire" id="btn-ajouter-score">Ajouter</button>
+      </div>
+
+      <div id="liste-scores"></div>
+      <p class="aide" id="scores-vide">Ajoute des joueurs, puis clique « +1 » à chaque victoire.</p>
+
+      <button class="bouton-secondaire danger" id="btn-reset-mois">Remettre ce mois à zéro</button>
     </section>
   </main>
 
